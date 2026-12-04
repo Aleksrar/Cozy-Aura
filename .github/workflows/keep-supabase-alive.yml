@@ -1,0 +1,12 @@
+name: Keep Supabase alive
+on:
+  schedule:
+    - cron: "0 8 */3 * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -fsS "https://ameswrxlqizmbasbiskd.supabase.co/rest/v1/products?select=id&limit=1" \
+            -H "apikey: sb_publishable_qzMXBn4CRiTvJPpCQKakwA_ALfJXr_G"
