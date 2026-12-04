@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Cozy Aura — админка</title>
+  <link rel="stylesheet" href="admin.css?v=6">
+  <style>
+    #catDialog { border: 0; border-radius: 16px; padding: 0; width: min(680px, 94vw); max-height: 90vh; }
+    #catDialog::backdrop { background: rgba(0, 0, 0, .4); }
+    #catDialog .catbox { padding: 20px; display: grid; gap: 12px; }
+    .cat-row { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; }
+    .cat-row__img { width: 44px; height: 44px; border-radius: 8px; background: #f1e6e6; overflow: hidden; }
+    .cat-row__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cat-row__fields { display: grid; gap: 4px; min-width: 0; }
+    .cat-row__act { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .cat-add { display: grid; gap: 8px; margin-top: 6px; padding-top: 12px; border-top: 1px solid #eee; }
+    @media (max-width: 560px) {
+      .cat-row { grid-template-columns: 44px 1fr; }
+      .cat-row__act { grid-column: 1 / -1; justify-content: flex-start; }
+    }
+  </style>
+  <link rel="icon" type="image/png" href="img/favicon.png?v=2">
+</head>
+<body>
+  <div id="boot" class="boot">Загрузка…</div>
+
+  <main id="login" class="login" hidden>
+    <form id="loginForm" class="card login__box">
+      <h1>Cozy Aura</h1>
+      <p class="muted">Вход для администратора</p>
+      <input id="email" type="email" placeholder="Email" required autocomplete="username">
+      <input id="password" type="password" placeholder="Пароль" required autocomplete="current-password">
+      <p id="loginErr" class="err" role="alert"></p>
+      <button id="loginBtn" class="btn" type="submit">Войти</button>
+    </form>
+  </main>
+
+  <div id="app" hidden>
+    <header class="top">
+      <b class="top__logo">Cozy Aura · админка</b>
+      <nav class="top__nav">
+        <button class="tab is-on" data-tab="products" type="button">Товары</button>
+        <button class="tab" data-tab="orders" type="button">Заказы <span id="newBadge" class="badge" hidden></span></button>
+        <button class="tab" data-tab="reviews" type="button">Отзывы <span id="revBadge" class="badge" hidden></span></button>
+      </nav>
+      <span id="who" class="muted"></span>
+      <button id="logout" class="btn btn--ghost" type="button">Выйти</button>
+    </header>
+
+    <section id="tab-products" class="wrap">
+      <div class="bar">
+        <input id="q" type="search" placeholder="Поиск по названию">
+        <select id="fCat">
+          <option value="">Все категории</option>
+        </select>
+        <select id="fStatus">
+          <option value="">Все статусы</option>
+          <option value="in_stock">В наличии</option>
+          <option value="preorder">Под заказ</option>
+          <option value="out_of_stock">Будет позже</option>
+          <option value="hidden">Скрыт</option>
+        </select>
+        <span id="pcount" class="muted"></span>
+        <button id="manageCats" class="btn btn--ghost" type="button">Категории</button>
+        <button id="add" class="btn" type="button">+ Новый товар</button>
+      </div>
+      <div id="plist"></div>
+    </section>
+
+    <section id="tab-orders" class="wrap" hidden>
+      <div class="bar">
+        <select id="oStatus">
+          <option value="">Все заказы</option>
+          <option value="new">Новые (ждут оплаты)</option>
+          <option value="paid">Оплаченные</option>
+          <option value="in_delivery">В доставке</option>
+          <option value="done">Выполненные</option>
+          <option value="canceled">Отменённые</option>
+        </select>
+        <span id="ocount" class="muted"></span>
+        <button id="oRefresh" class="btn btn--ghost" type="button">Обновить</button>
+      </div>
+      <div id="olist"></div>
+    </section>
+
+    <section id="tab-reviews" class="wrap" hidden>
+      <div class="bar">
+        <select id="rStatus">
+          <option value="">Все отзывы</option>
+          <option value="pending">На модерации</option>
+          <option value="approved">Опубликованные</option>
+        </select>
+        <span id="rcount" class="muted"></span>
+        <button id="rRefresh" class="btn btn--ghost" type="button">Обновить</button>
+      </div>
+      <div id="rlist"></div>
+    </section>
+  </div>
+
+  <dialog id="editor">
+    <form id="editForm" class="editor">
+      <h2 id="eTitle">Товар</h2>
+      <label>Название<input id="efTitle" required maxlength="120"></label>
+      <label>Короткое описание (на карточке)<input id="efDesc" maxlength="160"></label>
+      <label>Полное описание (в окне «Подробнее»)<textarea id="efLong" rows="3"></textarea></label>
+      <div class="grid2">
+        <label>Цена, ₽<input id="efPrice" type="number" min="0" step="0.01" required></label>
+        <label>Старая цена, ₽ (необязательно)<input id="efOldPrice" type="number" min="0" step="0.01" placeholder="До скидки"></label>
+        <label>Остаток, шт.<input id="efStock" type="number" min="0" step="1" required></label>
+        <label>Категория<select id="efCat"></select></label>
+        <label>Статус<select id="efStatus"></select></label>
+        <label>Порядок в каталоге<input id="efSort" type="number" step="1" required></label>
+      </div>
+      <label class="check"><input id="efAuto" type="checkbox"> Авто «Под заказ», когда остаток станет 0</label>
+      <p class="muted small">Если галочка включена, а остаток больше 0, статус «Под заказ» сам вернётся в «В наличии». Для ручного «Под заказ» галочку выключите.</p>
+      <label class="check"><input id="efHit" type="checkbox"> Показывать бейдж «ХИТ»</label>
+      <label class="check"><input id="efSale" type="checkbox"> Раздел «Скидки» (sale) — показывать плашку «Скидка»</label>
+      <div class="photo">
+        <div id="efPrev" class="photo__prev">Нет фото</div>
+        <div class="photo__controls">
+          <input id="efFile" type="file" accept="image/*">
+          <input id="efImgUrl" type="url" placeholder="https://... (ссылка подставится после загрузки или введите вручную)">
+          <button id="efRemove" class="btn btn--ghost" type="button" hidden>Убрать фото</button>
+          <p class="muted small">Фото сожмётся до 1200 px и загрузится в Supabase Storage при сохранении.</p>
+        </div>
+      </div>
+      <p id="efErr" class="err" role="alert"></p>
+      <div class="editor__act">
+        <button id="efCancel" class="btn btn--ghost" type="button">Отмена</button>
+        <button id="efSave" class="btn" type="submit">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="catDialog">
+    <div class="catbox">
+      <h2>Категории каталога</h2>
+      <p id="catNote" class="muted small"></p>
+      <div id="catList"></div>
+      <form id="catAddForm" class="cat-add">
+        <b>Новая категория</b>
+        <input id="catName" maxlength="60" placeholder="Название, например «Диффузоры»" required>
+        <input id="catImg" type="url" placeholder="Ссылка на картинку для карточки (необязательно)">
+        <input id="catFile" type="file" accept="image/*">
+        <button id="catAddBtn" class="btn" type="submit">Добавить категорию</button>
+      </form>
+      <p id="catErr" class="err" role="alert"></p>
+      <div class="editor__act">
+        <button id="catClose" class="btn btn--ghost" type="button">Закрыть</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.74.0/dist/umd/supabase.js"></script>
+  <script src="supabase-config.js?v=5"></script>
+  <script src="admin.js?v=8"></script>
+</body>
+</html>

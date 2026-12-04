@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Cozy Aura — уютные товары ручной работы: свечи, уход для тела, ароматы для дома и подарки.">
+  <title>Cozy Aura</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="icon" type="image/png" href="img/favicon.png?v=2">
+</head>
+<body>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track">
+      <div class="marquee__group"><span class="marquee__item">Подарок к каждому заказу&nbsp;•&nbsp;Бесплатная доставка от 5&nbsp;000&nbsp;₽&nbsp;•&nbsp;С любовью от Cozy Aura&nbsp;•&nbsp;Подарок к каждому заказу&nbsp;•&nbsp;Бесплатная доставка от 5&nbsp;000&nbsp;₽&nbsp;•&nbsp;Внимание к каждой детали&nbsp;•&nbsp;Подарок к каждому заказу&nbsp;•&nbsp;Бесплатная доставка от 5&nbsp;000&nbsp;₽&nbsp;•&nbsp;Внимание к каждой детали&nbsp;•&nbsp;</span></div>
+      <div class="marquee__group" aria-hidden="true"><span class="marquee__item">Подарок к каждому заказу&nbsp;•&nbsp;Бесплатная доставка от 5&nbsp;000&nbsp;₽&nbsp;•&nbsp;Внимание к каждой детали&nbsp;•&nbsp;Подарок к каждому заказу&nbsp;•&nbsp;Бесплатная доставка от 5&nbsp;000&nbsp;₽&nbsp;•&nbsp;Внимание к каждой детали&nbsp;•&nbsp;Подарок к каждому заказу&nbsp;•&nbsp;Бесплатная доставка от 5&nbsp;000&nbsp;₽&nbsp;•&nbsp;Внимание к каждой детали&nbsp;•&nbsp;</span></div>
+    </div>
+  </div>
+
+  <header class="header" id="top">
+    <div class="header__left">
+      <button class="icon-btn" id="burgerBtn" aria-label="Открыть меню" aria-expanded="false" aria-controls="sidebar">
+        <span class="burger"><span></span><span></span><span></span></span>
+      </button>
+      <button class="icon-btn" id="favBtn" aria-label="Избранное">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z"/>
+        </svg>
+        <span class="icon-btn__badge" id="favCount" hidden>0</span>
+      </button>
+    </div>
+
+    <a href="#top" class="logo" aria-label="Cozy Aura">
+  <img src="img/logo.png?v=6" alt="Cozy Aura" class="logo__img">
+</a>
+
+    <div class="header__right">
+      <button class="icon-btn" id="cartBtn" aria-label="Корзина">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="21" r="1.5"/><circle cx="19" cy="21" r="1.5"/>
+          <path d="M2 3h3l2.6 12.4A2 2 0 0 0 9.6 17h9.8a2 2 0 0 0 2-1.6L23 7H6"/>
+        </svg>
+        <span class="icon-btn__badge" id="cartCount" hidden>0</span>
+      </button>
+      <button class="icon-btn icon-btn--profile" id="loginBtn" aria-label="Профиль" aria-haspopup="dialog" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span class="icon-btn__text" id="loginBtnText">Войти</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="dropdown" id="loginDropdown" role="dialog" aria-modal="false" aria-label="Личный кабинет">
+    <div class="dropdown__head">
+      <div class="dropdown__avatar" id="profileAvatar">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+      </div>
+      <div>
+        <p class="dropdown__title">Мои заказы</p>
+        <p class="dropdown__subtitle" id="profileName">Вы не вошли в аккаунт</p>
+      </div>
+    </div>
+    <div id="ordersList" class="dropdown__orders"></div>
+    <button type="button" class="dropdown__cta" id="authActionBtn">Войти в аккаунт</button>
+  </div>
+
+  <div class="overlay" id="overlay" hidden></div>
+  <nav class="sidebar" id="sidebar" aria-label="Основная навигация">
+    <div class="sidebar__head">
+      <span class="sidebar__logo">Cozy&nbsp;Aura</span>
+      <button class="icon-btn" id="closeSidebarBtn" aria-label="Закрыть меню">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <ul class="sidebar__links">
+      <li><a href="#catalog" data-scroll>Категории</a></li>
+      <li><a href="#catalog-products" data-scroll>Каталог товаров</a></li>
+      <li><a href="#promo" data-scroll>Акции и наборы</a></li>
+      <li><a href="#about" data-scroll>О нас</a></li>
+      <li><a href="#reviews" data-scroll>Отзывы</a></li>
+      <li><a href="#contacts" data-scroll>Контакты</a></li>
+    </ul>
+    <div class="sidebar__footer">
+      <p>Ручная работа с заботой о вас</p>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero" aria-label="Главная обложка">
+      <div class="carousel" id="heroCarousel">
+        <div class="carousel__track" id="carouselTrack">
+          <div class="carousel__slide carousel__slide--logo">
+            <img class="photo-cover" src="img/logoo.jpg?v=1" alt="Cozy Aura" fetchpriority="high">
+            <div class="carousel__caption">
+              <h2>Cozy Aura</h2>
+              <p>Авторский бренд ароматов для дома и тела</p>
+              <button type="button" class="carousel__cta" data-goto-cat="all">Собрать корзину</button>
+            </div>
+          </div>
+          <div class="carousel__slide">
+            <img class="photo-cover" src="img/5226886341113618468.jpg" alt="Cozy Aura">
+            <div class="carousel__caption">
+              <h2>Disco collection</h2>
+              <p>Новая коллекция свечей и ароматов, вдохновлённая атмосферой западных 70-х, эпохой диско, ярких огней и безудержного гламура.</p>
+              <button type="button" class="carousel__cta" data-goto-cat="all">Перейти</button>
+            </div>
+          </div>
+          <div class="carousel__slide">
+            <img class="photo-cover" src="img/skidki.jpg" alt="Cozy Aura">
+            <div class="carousel__caption">
+              <h2>Скидкиииииии</h2>
+              <p>Отличная возможность купить любимый продукт по приятной цене</p>
+              <button type="button" class="carousel__cta" data-goto-cat="sale">Перейти</button>
+            </div>
+          </div>
+        </div>
+
+        <button class="carousel__arrow carousel__arrow--prev" id="prevSlide" aria-label="Предыдущий слайд">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button class="carousel__arrow carousel__arrow--next" id="nextSlide" aria-label="Следующий слайд">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+
+        <div class="carousel__dots" id="carouselDots" role="tablist" aria-label="Слайды"></div>
+      </div>
+    </section>
+
+    <section class="section" id="catalog">
+      <h2 class="section__title">Категории товаров</h2>
+      <div class="cats" id="catsWrap">
+        <div class="cats__scroller" id="catsScroller" tabindex="0" aria-label="Прокрутка категорий">
+          <button type="button" class="cat-card" data-cat="aroma-candles"><span class="cat-card__label">Арома свечи</span></button>
+          <button type="button" class="cat-card" data-cat="aroma-melts"><span class="cat-card__label">Арома мелтсы</span></button>
+          <button type="button" class="cat-card" data-cat="body-creams"><span class="cat-card__label">Кремы для тела</span></button>
+          <button type="button" class="cat-card" data-cat="body-oils"><span class="cat-card__label">Масла для тела</span></button>
+          <button type="button" class="cat-card" data-cat="bath-salt"><span class="cat-card__label">Соль для ванны</span></button>
+          <button type="button" class="cat-card" data-cat="body-scrubs"><span class="cat-card__label">Скрабы для тела</span></button>
+          <button type="button" class="cat-card" data-cat="mists"><span class="cat-card__label">Мисты</span></button>
+          <button type="button" class="cat-card" data-cat="room-sprays"><span class="cat-card__label">Рум спреи</span></button>
+          <button type="button" class="cat-card" data-cat="perfumes"><span class="cat-card__label">Парфюмы</span></button>
+          <button type="button" class="cat-card" data-cat="new-year-sets"><span class="cat-card__label">Новогодние наборы</span></button>
+        </div>
+        <div class="cats__progress"><span id="catsProgress"></span></div>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="about">
+        <div class="about__card">
+          <div class="about__top">
+          <div class="about__media">
+            <img src="img/me.jpg" alt="Маша — создательница Cozy Aura" class="photo-cover">
+          </div>
+          <div class="about__body">
+            <h2 class="about__title">Познакомимся?</h2>
+            <h3>Cozy Aura — история о небольшом увлечении, которое однажды стало моим делом.</h3>
+            
+<p>Привет! Мы — создатели Cozy Aura. Cozy aura - история о небольшим увлечении, которое однажды стало моим делом.
+
+Уже два года мы вместе развиваем небольшой авторский бренд ароматов для дома и тела, вкладывая в него много времени, сил и любви.</p>
+                        <div class="about__actions">
+              <div class="about__btns">
+                <button type="button" class="btn btn--cart" id="aboutMoreBtn" aria-expanded="false" aria-controls="brandStory">Подробнее</button>
+              </div>
+            </div>
+          </div>
+          </div>
+
+          <div class="brand-story" id="brandStory" hidden>
+            <div class="brand-story__inner">
+              <div class="brand-story__content">
+                <p class="story-text">Всё началось с простого желания — создавать что-то своими руками. Первыми продуктами стали формовые новогодние свечи и ароматические свечи-десерты. Затем были первые маркеты, ошибки, эксперименты и поиски своего направления. Но в итоге мы вернулись к тому, с чего всё начиналось, — к свечам.
+
+Со временем Cozy Aura стал чем-то большим. После одной из поездок в Турцию появилась идея освоить создание уходовой косметики. Так в ассортименте постепенно появились кремы для тела, мисты и другие продукты, которые сегодня стали важной частью нашего бренда.
+
+Сейчас мы по-прежнему делаем практически всё самостоятельно: придумываем коллекции, подбираем ароматы, создаём продукты, работаем над упаковкой и фотографиями. У нас ещё много идей и одна большая мечта — однажды открыть собственную мастерскую.
+
+Спасибо, что выбираете нас, возвращаетесь и становитесь частью Cozy Aura. Для нас это не просто бренд, а дело, которое с каждым годом становится всё ближе сердцу.
+
+С любовью, создатели Cozy Aura 🤎</p>
+            
+                <div class="about__actions about__actions--story">
+                  <a href="https://t.me/cozyauracandle" class="btn btn--cart about__follow-link" data-social="tg" target="_blank" rel="noopener noreferrer">Следить за Cozy Aura</a>
+                  <p class="about__follow-note">Подписывайся, чтобы не пропустить новинки и быть в курсе действующих скидок</p>
+                </div>
+
+                <div class="brand-story__footer">
+                  <button type="button" class="btn btn--more" id="aboutHideBtn">Скрыть</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="promo">
+      <div class="promo-banner">
+        <div class="promo-banner__text">
+          <span class="promo-banner__badge">Выгодное предложение</span>
+          <h2>Бесплатная доставка при заказе от 5 000 ₽</h2>
+          <p>Соберите идеальный ритуал расслабления или выберите готовый новогодний подарочный набор со скидкой.</p>
+        </div>
+        <button type="button" class="btn btn--cart" data-goto-cat="new-year-sets">Смотреть наборы</button>
+      </div>
+    </section>
+
+    <section class="section catalog" id="catalog-products">
+      <h2 class="section__title">Каталог</h2>
+      <div class="catalog__layout">
+        <aside class="catalog__filters" id="catalogFilters" aria-label="Категории товаров">
+          <button type="button" class="filter-word is-active" data-filter="all">ВСЕ</button>
+          <button type="button" class="filter-word" data-filter="aroma-candles">Арома свечи</button>
+          <button type="button" class="filter-word" data-filter="aroma-melts">Арома мелтсы</button>
+          <button type="button" class="filter-word" data-filter="body-creams">Кремы для тела</button>
+          <button type="button" class="filter-word" data-filter="body-oils">Масла для тела</button>
+          <button type="button" class="filter-word" data-filter="bath-salt">Соль для ванны</button>
+          <button type="button" class="filter-word" data-filter="body-scrubs">Скрабы для тела</button>
+          <button type="button" class="filter-word" data-filter="mists">Мисты</button>
+          <button type="button" class="filter-word" data-filter="room-sprays">Рум спреи</button>
+          <button type="button" class="filter-word" data-filter="perfumes">Парфюмы</button>
+          <button type="button" class="filter-word" data-filter="new-year-sets">Новогодние наборы</button>
+          <button type="button" class="filter-word filter-word--sale" data-filter="sale">Скидки</button>
+        </aside>
+
+        <div class="catalog__content">
+          <div class="catalog__grid" id="catalogGrid"></div>
+          <nav class="pagination" id="catalogPagination" aria-label="Страницы товаров">
+            <button type="button" class="pagination__arrow" data-page="prev" aria-label="Предыдущая страница">&larr;</button>
+            <button type="button" class="pagination__arrow" data-page="next" aria-label="Следующая страница">&rarr;</button>
+          </nav>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="reviews">
+      <h2 class="section__title">Отзывы покупателей</h2>
+      <div class="reviews__grid" id="reviewsGrid"></div>
+      <div class="reviews__actions">
+        <button type="button" class="btn btn--more" id="addReviewBtn">Оставить отзыв</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="contacts">
+    <div class="footer__inner">
+      <div class="footer__brand">
+        <span class="footer__logo">Cozy&nbsp;Aura</span>
+        <p>Уютные вещи, свечи и уход ручной работы.<br>Ежедневно с 10:00 до 21:00 • Доставка по всей стране</p>
+      </div>
+      <nav class="footer__social" aria-label="Социальные сети">
+        <a href="#" class="footer__link" data-social="tg" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M21.9 4.3 18.7 19c-.2 1-.9 1.3-1.7.8l-4.8-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.8L18 5.9c.4-.3-.1-.5-.6-.2L6.9 12.4l-4.6-1.4c-1-.3-1-1 .2-1.5l18-6.9c.8-.3 1.6.2 1.4 1.7z"/></svg>
+          Telegram
+        </a>
+        <a href="#" class="footer__link" data-social="wa" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.4.1-1 .1-1.6-.1a13 13 0 0 1-5.9-5.2c-.6-1.1-.7-2-.5-2.6.2-.5.8-1.2 1.3-1.2h.5c.2 0 .4 0 .5.4l.7 1.7c.1.2 0 .4-.1.5l-.4.5c-.1.2-.2.3 0 .6a9 9 0 0 0 3.7 3.2c.3.1.4.1.6-.1l.6-.7c.2-.2.3-.2.6-.1l1.6.8c.3.1.4.2.4.4s0 .6-.3 1.3z"/></svg>
+          WhatsApp
+        </a>
+        <a href="#" class="footer__link" data-social="ig" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor" stroke="none"/></svg>
+          Instagram
+        </a>
+        <a href="#" class="footer__link footer__link--personal" data-social="personal" target="_blank" rel="noopener noreferrer">Личный аккаунт разработчика</a>
+      </nav>
+    </div>
+    <div class="footer__copy">© 2026 Cozy Aura. Все права защищены.</div>
+  </footer>
+
+  <div class="support" id="support">
+    <div class="support__menu" id="supportMenu" aria-hidden="true">
+      <a href="#" class="support__item support__item--tg" data-social="tg" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M21.9 4.3 18.7 19c-.2 1-.9 1.3-1.7.8l-4.8-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.8L18 5.9c.4-.3-.1-.5-.6-.2L6.9 12.4l-4.6-1.4c-1-.3-1-1 .2-1.5l18-6.9c.8-.3 1.6.2 1.4 1.7z"/></svg>
+        Написать в Telegram
+      </a>
+      <a href="#" class="support__item support__item--wa" data-social="wa" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.4.1-1 .1-1.6-.1a13 13 0 0 1-5.9-5.2c-.6-1.1-.7-2-.5-2.6.2-.5.8-1.2 1.3-1.2h.5c.2 0 .4 0 .5.4l.7 1.7c.1.2 0 .4-.1.5l-.4.5c-.1.2-.2.3 0 .6a9 9 0 0 0 3.7 3.2c.3.1.4.1.6-.1l.6-.7c.2-.2.3-.2.6-.1l1.6.8c.3.1.4.2.4.4s0 .6-.3 1.3z"/></svg>
+        Написать в WhatsApp
+      </a>
+      <a href="#" class="support__item support__item--ig" data-social="ig" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor" stroke="none"/></svg>
+        Написать в Instagram
+      </a>
+    </div>
+    <button class="support__fab" id="supportFab" aria-label="Поддержка" aria-expanded="false">
+      <svg class="support__icon-chat" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.9-.9L3 20.5l1.5-4.6A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/>
+      </svg>
+      <svg class="support__icon-close" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Товар добавлен в корзину</div>
+
+  <div class="modal" id="productModal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__panel">
+      <button class="icon-btn modal__close" data-close-modal aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="modal__media">
+        <div class="placeholder placeholder--product" id="modalImage" data-label="Фото товара"></div>
+        <button class="product-card__fav modal__fav" id="modalFavBtn" aria-label="В избранное" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.5-9.2-9C1.3 8 3 4.8 6.3 4.8c2 0 3.4 1.1 4.2 2.3.8-1.2 2.2-2.3 4.2-2.3 3.3 0 5 3.2 3.5 6.2C19 15.5 12 20 12 20z"/></svg>
+        </button>
+        <span class="product-card__sale modal__sale" id="modalSaleBadge" hidden>Скидка</span>
+      </div>
+      <div class="modal__info">
+        <h3 class="modal__title" id="modalTitle">Название товара</h3>
+        <span class="modal__cat" id="modalCategory">Категория</span>
+        <p class="modal__desc" id="modalDescription">Описание товара.</p>
+        <p class="product-card__stock" id="modalStock"></p>
+        <div class="modal__row">
+          <div class="price-box modal__price-box">
+            <span class="modal__price" id="modalPrice">0 ₽</span>
+            <span class="price-old" id="modalOldPrice" hidden></span>
+          </div>
+          <button class="btn btn--cart" id="modalCartBtn">В корзину</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="drawer" id="cartDrawer" hidden role="dialog" aria-modal="true" aria-labelledby="cartDrawerTitle">
+    <div class="drawer__backdrop" data-close-drawer></div>
+    <div class="drawer__panel">
+      <div class="drawer__head">
+        <h3 class="drawer__title" id="cartDrawerTitle">Корзина</h3>
+        <button class="icon-btn" data-close-drawer aria-label="Закрыть корзину">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="shipping-bar" id="shippingBar">
+        <p class="shipping-bar__text" id="shippingText"></p>
+        <div class="shipping-bar__track"><span id="shippingFill"></span></div>
+      </div>
+      <div class="drawer__body" id="cartItemsWrap"></div>
+      <div class="drawer__footer" id="cartFooter" hidden>
+        <div class="promo-box" id="promoBox">
+          <div class="promo-box__row">
+            <input class="field promo-box__input" type="text" id="promoInput" placeholder="Промокод" autocomplete="off" maxlength="32">
+            <button type="button" class="btn btn--more promo-box__btn" id="applyPromoBtn">Применить</button>
+          </div>
+          <p class="promo-box__msg" id="promoMsg" hidden></p>
+        </div>
+
+        <div class="cart-summary">
+          <div class="cart-summary__row"><span>Товары</span><span id="cartSubtotal">0 ₽</span></div>
+          <div class="cart-summary__row" id="cartDiscountRow" hidden>
+            <span id="cartDiscountLabel">Скидка по промокоду (10%)</span>
+            <span id="cartDiscount">−0 ₽</span>
+          </div>
+          <div class="cart-summary__row"><span>Доставка</span><span id="cartDelivery" class="is-muted">Не выбрана</span></div>
+          <div class="cart-summary__row cart-summary__row--total"><span>Итого</span><span id="cartTotal">0 ₽</span></div>
+        </div>
+
+        <form class="checkout-form" id="checkoutForm">
+          <input class="field" type="text" id="orderName" placeholder="Ваше имя" required autocomplete="name">
+          <input class="field" type="tel" id="orderContact" placeholder="Телефон" required autocomplete="tel">
+
+          <fieldset class="delivery-pick">
+            <legend>Способ получения:</legend>
+            <label class="delivery-opt"><input type="radio" name="delivery" value="yandex" required><span class="delivery-opt__text"><span class="delivery-opt__name">Яндекс Доставка</span></span></label>
+            <label class="delivery-opt"><input type="radio" name="delivery" value="ozon"><span class="delivery-opt__text"><span class="delivery-opt__name">Ozon Доставка</span></span></label>
+            <label class="delivery-opt"><input type="radio" name="delivery" value="pickup"><span class="delivery-opt__text"><span class="delivery-opt__name">Самовывоз</span><span class="delivery-opt__hint">Бесплатно • г. Серпухов, ул. Новая, 12А</span></span></label>
+          </fieldset>
+          <p class="delivery-note">Если вам удобнее другой способ доставки, напишите нам в личные сообщения - обсудим возможные варианты.</p>
+
+          <div class="address-fields" id="addressFields">
+            <div class="address-fields__inner">
+              <input class="field" type="text" id="orderCity" placeholder="Город" required autocomplete="address-level2">
+              <input class="field" type="text" id="orderAddress" placeholder="Улица, дом, квартира" required autocomplete="street-address">
+            </div>
+          </div>
+
+          <input class="field" type="text" id="orderComment" placeholder="Комментарий к заказу">
+          <button type="submit" class="btn btn--cart checkout-form__btn">Оформить заказ</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="drawer" id="favDrawer" hidden role="dialog" aria-modal="true" aria-labelledby="favDrawerTitle">
+    <div class="drawer__backdrop" data-close-drawer></div>
+    <div class="drawer__panel">
+      <div class="drawer__head">
+        <h3 class="drawer__title" id="favDrawerTitle">Избранное</h3>
+        <button class="icon-btn" data-close-drawer aria-label="Закрыть избранное">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="drawer__body" id="favItemsWrap"></div>
+    </div>
+  </div>
+
+  <div class="modal modal--sm" id="authModal" hidden role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal__backdrop" data-close-auth></div>
+    <div class="modal__panel modal__panel--single">
+      <button class="icon-btn modal__close" data-close-auth aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <h3 class="modal__title" id="authModalTitle">Вход в профиль</h3>
+      <p class="modal__desc">Войдите или создайте аккаунт, чтобы оформлять заказы и видеть их историю.</p>
+      <form class="checkout-form" id="authForm">
+        <input class="field" type="text" id="authNameInput" placeholder="Имя (только для регистрации)" autocomplete="name">
+        <input class="field" type="email" id="authEmailInput" placeholder="Email" required autocomplete="email">
+        <input class="field" type="password" id="authPasswordInput" placeholder="Пароль (от 6 символов)" required minlength="6" autocomplete="current-password">
+        <button type="submit" data-mode="login" class="btn btn--cart checkout-form__btn">Войти</button>
+        <button type="submit" data-mode="register" class="btn btn--more checkout-form__btn">Создать аккаунт</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal modal--sm" id="paymentModal" hidden role="dialog" aria-modal="true" aria-labelledby="paymentModalTitle">
+    <div class="modal__backdrop" data-close-payment></div>
+    <div class="modal__panel modal__panel--single">
+      <button class="icon-btn modal__close" data-close-payment aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <span class="modal__cat" id="paymentOrderBadge">Заказ #0</span>
+      <h3 class="modal__title" id="paymentModalTitle">Оплата переводом</h3>
+      <p class="modal__desc">Заказ принят и ожидает проверки оплаты. Переведите указанную сумму по реквизитам ниже:</p>
+      <div class="pay-box">
+        <div class="pay-box__row"><span>Получатель</span><b>Мария Ш.</b></div>
+        <div class="pay-box__row">
+          <span>Телефон</span>
+          <b class="pay-box__copy-wrap">
+            <span>8 (915) 151-08-10</span>
+            <button type="button" class="pay-box__copy" id="copyPhoneBtn">Копировать</button>
+          </b>
+        </div>
+        <div class="pay-box__row"><span>Банк</span><b>Озон Банк</b></div>
+        <div class="pay-box__row pay-box__row--sum"><span>Сумма к переводу</span><b id="paymentAmount">0 ₽</b></div>
+      </div>
+      <p class="delivery-note">После проверки перевода администратором статус заказа обновится в разделе «Мои заказы».</p>
+      <button type="button" class="btn btn--cart checkout-form__btn" id="paymentDoneBtn">Я перевёл / Закрыть</button>
+    </div>
+  </div>
+
+  <div class="modal modal--sm" id="reviewModal" hidden role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle">
+    <div class="modal__backdrop" data-close-review></div>
+    <div class="modal__panel modal__panel--single">
+      <button class="icon-btn modal__close" data-close-review aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <h3 class="modal__title" id="reviewModalTitle">Оставить отзыв</h3>
+      <p class="modal__desc">Отзыв появится на сайте сразу после проверки модератором.</p>
+      <form class="checkout-form" id="reviewForm">
+        <input class="field" type="text" id="reviewAuthor" placeholder="Ваше имя" required maxlength="80">
+        <textarea class="field field--area" id="reviewText" rows="3" placeholder="Поделитесь впечатлениями о покупке" required maxlength="600"></textarea>
+        <button type="submit" class="btn btn--cart checkout-form__btn">Отправить на модерацию</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.74.0/dist/umd/supabase.js"></script>
+  <script src="supabase-config.js?v=9"></script>
+  <script src="script.js?v=9"></script>
+</body>
+</html>
