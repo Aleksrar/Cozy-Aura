@@ -1064,6 +1064,11 @@ document.addEventListener('DOMContentLoaded', () => {
       $('#authNameInput').focus();
       return;
     }
+    if (mode === 'register' && !$('#authConsent').checked) {
+      showToast('Для регистрации поставьте галочку согласия на обработку данных');
+      $('#authConsent').focus();
+      return;
+    }
 
     submitBtns.forEach((b) => { b.disabled = true; });
     try {
@@ -1151,7 +1156,15 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function loadReviews() {
+    const snap = await loadSnapshot();
+    const haveSnap = !!(snap && Array.isArray(snap.reviews));
+    if (haveSnap) {
+      reviews = snap.reviews;
+      renderReviews();
+    }
+
     if (!sb) {
+      if (haveSnap) return;
       reviews = [
         { author_name: 'Анна К.', text: 'Свеча «Тёплая ваниль» пахнет потрясающе, даже когда просто стоит на полке. Деревянный фитиль так уютно трещит!' },
         { author_name: 'Мария Л.', text: 'Брала новогодний набор на подарок подруге — упаковка восторг, открытка милейшая, всё доехало идеально.' },
@@ -1161,11 +1174,12 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    const { data, error } = await sb
+    const { data, error } = await withTimeout((signal) => sb
       .from('reviews')
       .select('id, author_name, text, created_at')
       .eq('is_approved', true)
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false })
+      .abortSignal(signal));
 
     if (!error && Array.isArray(data)) {
       reviews = data;
@@ -1454,17 +1468,65 @@ window.addEventListener('resize', () => {
     if (changed) showToast('Корзина обновлена: изменилась доступность товаров');
   }
 
+  // ---------- Снимок данных (data/catalog.json) ----------
+  // У части покупателей supabase.co не открывается без VPN. Поэтому сначала берём каталог,
+  // категории и отзывы из файла на GitHub Pages (его обновляет GitHub Action), а Supabase
+  // опрашиваем в фоне: если он доступен, показываем свежие данные.
+  let snapshotPromise = null;
+  let snapshotStamp = null;
+  let catSnapshotStamp = null;
+  const snapshotImgMap = {};
+
+  function loadSnapshot() {
+    if (!snapshotPromise) {
+      snapshotPromise = fetch('data/catalog.json', { cache: 'no-cache' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((snap) => {
+          if (!snap || !Array.isArray(snap.products)) return null;
+          [...snap.products, ...(snap.categories || [])].forEach((row) => {
+            if (row && row.image_origin && row.image_url) snapshotImgMap[row.image_origin] = row.image_url;
+          });
+          return snap;
+        })
+        .catch(() => null);
+    }
+    return snapshotPromise;
+  }
+
+  // картинки из снимка лежат на GitHub Pages: подменяем ссылки Supabase на локальные копии
+  const localizeImage = (row) => {
+    const copy = { ...row };
+    if (copy.image_url && snapshotImgMap[copy.image_url]) copy.image_url = snapshotImgMap[copy.image_url];
+    return copy;
+  };
+
+  async function withTimeout(build, ms = 8000) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms);
+    try {
+      return await build(ctrl.signal);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async function loadCategories() {
+    const snap = await loadSnapshot();
+    if (snap && Array.isArray(snap.categories) && snap.categories.length && (snap.generated_at || '') !== catSnapshotStamp) {
+      catSnapshotStamp = snap.generated_at || '';
+      applyCategories(snap.categories);
+    }
     if (!sb) return;
     try {
-      const { data, error } = await sb
+      const { data, error } = await withTimeout((signal) => sb
         .from('categories')
         .select('slug,label,image_url,sort_order')
         .order('sort_order', { ascending: true })
-        .order('slug', { ascending: true });
+        .order('slug', { ascending: true })
+        .abortSignal(signal));
       if (error) throw error;
       if (!data || !data.length) return;
-      applyCategories(data);
+      applyCategories(data.map(localizeImage));
     } catch (err) {
       console.warn('Категории из Supabase недоступны, используем встроенные:', err);
     }
@@ -1517,23 +1579,47 @@ window.addEventListener('resize', () => {
   }
 
   let catalogLoadedAt = 0;
+
+  function showCatalogReady() {
+    catalogStatus = 'ready';
+    catalogLoadedAt = Date.now();
+    sanitizeCart();
+    renderCatalog();
+    if (!$('#cartDrawer').hidden) renderCartDrawer();
+    if (!$('#favDrawer').hidden) renderFavDrawer();
+  }
+
   async function loadCatalog(silent = false) {
-    if (!silent) {
+    const snap = await loadSnapshot();
+    const haveSnapshot = !!(snap && Array.isArray(snap.products) && snap.products.length);
+
+    if (haveSnapshot) {
+      // мгновенно показываем снимок (работает и там, где Supabase заблокирован)
+      if ((snap.generated_at || '') !== snapshotStamp) {
+        snapshotStamp = snap.generated_at || '';
+        PRODUCTS = snap.products.map(fromRow).filter((p) => p.status !== 'hidden');
+        showCatalogReady();
+      }
+      silent = true; // дальше обновляем из базы тихо
+    } else if (!silent) {
       catalogStatus = 'loading';
       renderCatalog();
     }
+
     if (!sb) {
+      if (haveSnapshot) return;
       PRODUCTS = FALLBACK_PRODUCTS.map((p) => ({ ...p, stock: null, status: 'in_stock', autoPreorder: false }));
     } else {
       try {
-        const { data, error } = await sb
+        const { data, error } = await withTimeout((signal) => sb
           .from('products')
           .select('*')
           .neq('status', 'hidden')
           .order('sort_order', { ascending: true })
-          .order('id', { ascending: true });
+          .order('id', { ascending: true })
+          .abortSignal(signal));
         if (error) throw error;
-        PRODUCTS = (data || []).map(fromRow).filter((p) => p.status !== 'hidden');
+        PRODUCTS = (data || []).map((r) => fromRow(localizeImage(r))).filter((p) => p.status !== 'hidden');
       } catch (err) {
         console.error('Ошибка загрузки каталога:', err);
         if (silent) return;
@@ -1543,12 +1629,7 @@ window.addEventListener('resize', () => {
         return;
       }
     }
-    catalogStatus = 'ready';
-    catalogLoadedAt = Date.now();
-    sanitizeCart();
-    renderCatalog();
-    if (!$('#cartDrawer').hidden) renderCartDrawer();
-    if (!$('#favDrawer').hidden) renderFavDrawer();
+    showCatalogReady();
   }
 
   async function initAuth() {
@@ -1567,12 +1648,27 @@ window.addEventListener('resize', () => {
     });
   }
 
+  // плашка cookies
+  (function initCookieBanner() {
+    const banner = $('#cookieBanner');
+    if (!banner) return;
+    try { if (localStorage.getItem('cozy_cookie_ok')) return; } catch (e) { /* без localStorage показываем плашку */ }
+    banner.hidden = false;
+    document.body.classList.add('cookie-open');
+    $('#cookieOk').addEventListener('click', () => {
+      try { localStorage.setItem('cozy_cookie_ok', '1'); } catch (e) { /* ignore */ }
+      banner.hidden = true;
+      document.body.classList.remove('cookie-open');
+    });
+  })();
+
   syncDeliveryUI();
   syncPromoUI();
   loadCatalog();
   loadCategories();
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && catalogStatus === 'ready' && Date.now() - catalogLoadedAt > 20000) {
+      snapshotPromise = null; // перечитать data/catalog.json
       loadCatalog(true);
       loadCategories();
     }

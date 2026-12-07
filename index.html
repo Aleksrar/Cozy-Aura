@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="style.css?v=15">
   <link rel="icon" type="image/png" href="img/favicon.png?v=2">
   <!-- Yandex.Metrika counter -->
   <script type="text/javascript">
@@ -96,6 +96,7 @@
     <ul class="sidebar__links">
       <li><a href="#catalog" data-scroll>Категории</a></li>
       <li><a href="#catalog-products" data-scroll>Каталог товаров</a></li>
+      <li><a href="#how" data-scroll>Как заказать</a></li>
       <li><a href="#promo" data-scroll>Акции и наборы</a></li>
       <li><a href="#about" data-scroll>О нас</a></li>
       <li><a href="#reviews" data-scroll>Отзывы</a></li>
@@ -255,6 +256,31 @@
       </div>
     </section>
 
+    <section class="section" id="how">
+      <h2 class="section__title">Как заказать</h2>
+      <ol class="how">
+        <li class="how__step">
+          <span class="how__num">1</span>
+          <h3>Выберите товары</h3>
+          <p>Добавьте понравившееся в корзину. Если есть промокод, введите его там же.</p>
+        </li>
+        <li class="how__step">
+          <span class="how__num">2</span>
+          <h3>Оформите заказ</h3>
+          <p>Войдите или создайте аккаунт, укажите имя, телефон и способ получения: Яндекс Доставка, Ozon Доставка или самовывоз в Серпухове.</p>
+        </li>
+        <li class="how__step">
+          <span class="how__num">3</span>
+          <h3>Оплатите переводом</h3>
+          <p>После оформления вы увидите реквизиты и сумму. Переведите её, мы проверим перевод, подтвердим заказ и отправим его. Статус заказа виден в разделе «Мои заказы».</p>
+        </li>
+      </ol>
+      <div class="how__foot">
+        <button type="button" class="btn btn--cart" data-goto-cat="all">Перейти в каталог</button>
+        <p>Подробнее: <a href="terms.html">доставка, оплата и возврат</a>. Остались вопросы? Напишите нам через кнопку поддержки справа внизу.</p>
+      </div>
+    </section>
+
     <section class="section" id="reviews">
       <h2 class="section__title">Отзывы покупателей</h2>
       <div class="reviews__grid" id="reviewsGrid"></div>
@@ -286,7 +312,12 @@
         <a href="#" class="footer__link footer__link--personal" data-social="personal" target="_blank" rel="noopener noreferrer">Личный аккаунт разработчика</a>
       </nav>
     </div>
-    <div class="footer__copy">© 2026 Cozy Aura. Все права защищены.</div>
+    <nav class="footer__legal" aria-label="Документы">
+      <a href="privacy.html">Политика конфиденциальности</a>
+      <a href="terms.html">Доставка, оплата и возврат</a>
+      <a href="mailto:AleksRar228@yandex.ru">AleksRar228@yandex.ru</a>
+    </nav>
+    <div class="footer__copy">© 2026 Cozy Aura. Все права защищены.<br>Бренд Cozy Aura · владелец: Мария</div>
   </footer>
 
   <div class="support" id="support">
@@ -396,6 +427,10 @@
           </div>
 
           <input class="field" type="text" id="orderComment" placeholder="Комментарий к заказу">
+          <label class="consent">
+            <input type="checkbox" id="orderConsent" required>
+            <span>Я согласен(на) на обработку персональных данных и принимаю <a href="privacy.html" target="_blank" rel="noopener">политику конфиденциальности</a> и <a href="terms.html" target="_blank" rel="noopener">условия покупки</a></span>
+          </label>
           <button type="submit" class="btn btn--cart checkout-form__btn">Оформить заказ</button>
         </form>
       </div>
@@ -427,6 +462,10 @@
         <input class="field" type="text" id="authNameInput" placeholder="Имя (только для регистрации)" autocomplete="name">
         <input class="field" type="email" id="authEmailInput" placeholder="Email" required autocomplete="email">
         <input class="field" type="password" id="authPasswordInput" placeholder="Пароль (от 6 символов)" required minlength="6" autocomplete="current-password">
+        <label class="consent">
+          <input type="checkbox" id="authConsent">
+          <span>Для регистрации: согласен(на) на обработку персональных данных и принимаю <a href="privacy.html" target="_blank" rel="noopener">политику конфиденциальности</a></span>
+        </label>
         <button type="submit" data-mode="login" class="btn btn--cart checkout-form__btn">Войти</button>
         <button type="submit" data-mode="register" class="btn btn--more checkout-form__btn">Создать аккаунт</button>
       </form>
@@ -470,13 +509,22 @@
       <form class="checkout-form" id="reviewForm">
         <input class="field" type="text" id="reviewAuthor" placeholder="Ваше имя" required maxlength="80">
         <textarea class="field field--area" id="reviewText" rows="3" placeholder="Поделитесь впечатлениями о покупке" required maxlength="600"></textarea>
+        <label class="consent">
+          <input type="checkbox" id="reviewConsent" required>
+          <span>Согласен(на) на публикацию отзыва с моим именем и на обработку данных по <a href="privacy.html" target="_blank" rel="noopener">политике конфиденциальности</a></span>
+        </label>
         <button type="submit" class="btn btn--cart checkout-form__btn">Отправить на модерацию</button>
       </form>
     </div>
   </div>
 
+  <div class="cookie" id="cookieBanner" role="dialog" aria-label="Уведомление о cookies" hidden>
+    <p>Мы используем cookies и сервис «Яндекс Метрика», чтобы сайт работал лучше. Продолжая пользоваться сайтом, вы соглашаетесь с <a href="privacy.html">политикой конфиденциальности</a>.</p>
+    <button type="button" class="btn" id="cookieOk">Понятно</button>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.74.0/dist/umd/supabase.js"></script>
   <script src="supabase-config.js?v=9"></script>
-  <script src="script.js?v=10"></script>
+  <script src="script.js?v=11"></script>
 </body>
 </html>
