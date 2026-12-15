@@ -1,0 +1,37 @@
+name: Sync catalog from Supabase
+
+on:
+  schedule:
+    - cron: "10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-catalog
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Забрать данные из Supabase
+        run: python3 scripts/sync_catalog.py
+        env:
+          SUPABASE_URL: https://67fe37198986fec2b246fd9dfd821559.supa.tatnet.cloud
+          SUPABASE_ANON_KEY: sb_publishable_zGcMc2T2688XyTcqX8VQ9mwYERZL
+
+      - name: Закоммитить изменения
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data img/synced
+          if git diff --cached --quiet; then
+            echo "Изменений нет"
+          else
+            git commit -m "Sync catalog snapshot"
+            git push
+          fi
