@@ -30,10 +30,17 @@ ALLOWED_EXT = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"}
 UA = "cozy-aura-sync/1.0"
 
 
+def api_headers():
+    headers = {"apikey": KEY, "Accept": "application/json", "User-Agent": UA}
+    if KEY.startswith("eyJ"):  # старые ключи anon — JWT, их передают и как Bearer
+        headers["Authorization"] = "Bearer " + KEY
+    return headers
+
+
 def api(path, optional=False):
     req = urllib.request.Request(
         BASE + "/rest/v1/" + path,
-        headers={"apikey": KEY, "Accept": "application/json", "User-Agent": UA},
+        headers=api_headers(),
     )
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
@@ -48,8 +55,11 @@ def api(path, optional=False):
 def localize(row, used):
     """Скачивает картинку из Supabase Storage и подменяет image_url на локальный путь."""
     url = row.get("image_url")
+    if isinstance(url, str) and url.startswith("img/synced/"):
+        used.add(Path(url).name)  # уже локальная копия: не удаляем при очистке
+        return
     if not isinstance(url, str) or not url.startswith(STORAGE_PREFIX):
-        return  # локальные img/... и чужие ссылки не трогаем
+        return  # остальные локальные img/... и чужие ссылки не трогаем
     digest = hashlib.sha1(url.encode("utf-8")).hexdigest()[:12]
     ext = Path(urllib.parse.urlparse(url).path).suffix.lower()
     if ext not in ALLOWED_EXT:
