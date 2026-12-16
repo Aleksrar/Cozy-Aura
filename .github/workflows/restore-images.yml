@@ -1,0 +1,21 @@
+name: Restore images
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          git log --diff-filter=D --format=%H -- img/synced | while read c; do
+            git diff-tree -r --no-commit-id --name-only --diff-filter=D $c -- img/synced | while read f; do
+              [ -e "$f" ] || git checkout "$c^" -- "$f"
+            done
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --cached --quiet || git commit -m "Restore images"
+          git push
