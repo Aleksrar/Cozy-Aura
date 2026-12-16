@@ -52,14 +52,15 @@ def api(path, optional=False):
         raise
 
 
-def localize(row, used):
+def localize(row):
     """Скачивает картинку из Supabase Storage и подменяет image_url на локальный путь."""
     url = row.get("image_url")
-    if isinstance(url, str) and url.startswith("img/synced/"):
-        used.add(Path(url).name)  # уже локальная копия: не удаляем при очистке
+    # полный адрес своего сайта превращаем обратно в короткий
+    if isinstance(url, str) and url.startswith("https://cozy-aura.ru/img/"):
+        row["image_url"] = url.replace("https://cozy-aura.ru/", "", 1)
         return
     if not isinstance(url, str) or not url.startswith(STORAGE_PREFIX):
-        return  # остальные локальные img/... и чужие ссылки не трогаем
+        return  # локальные img/... и чужие ссылки не трогаем
     digest = hashlib.sha1(url.encode("utf-8")).hexdigest()[:12]
     ext = Path(urllib.parse.urlparse(url).path).suffix.lower()
     if ext not in ALLOWED_EXT:
@@ -75,7 +76,6 @@ def localize(row, used):
             return
     row["image_origin"] = url
     row["image_url"] = f"img/synced/{dest.name}"
-    used.add(dest.name)
 
 
 def main():
@@ -98,11 +98,10 @@ def main():
         print("[x] Supabase вернул пустой каталог, а в снимке товары есть. Снимок не меняю.")
         sys.exit(1)
 
-    used = set()
     for row in products:
-        localize(row, used)
+        localize(row)
     for row in categories:
-        localize(row, used)
+        localize(row)
 
     snapshot = {"products": products, "categories": categories, "reviews": reviews}
 
@@ -116,12 +115,6 @@ def main():
             encoding="utf-8",
         )
         print(f"Снимок обновлён: товаров {len(products)}, категорий {len(categories)}, отзывов {len(reviews)}.")
-
-    # удаляем картинки, на которые больше нет ссылок
-    for f in IMG_DIR.iterdir():
-        if f.is_file() and f.name not in used:
-            f.unlink()
-            print(f"Удалён неиспользуемый файл {f.name}")
 
 
 if __name__ == "__main__":
